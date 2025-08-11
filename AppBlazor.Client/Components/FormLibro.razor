@@ -1,0 +1,76 @@
+﻿@inject NavigationManager navigationManager
+
+<div class="container-fluid">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-8 col-lg-6">
+            <div class="card shadow-lg border-0">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="fas fa-book me-2"></i>Formulario de Libro</h4>
+                </div>
+                <div class="card-body p-4">
+                    <EditForm Model="@oLibroFormCLS" OnValidSubmit="@guardar">
+                        <DataAnnotationsValidator />
+                        
+                        <div class="row">
+                            <div class="col-12 mb-3">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-hashtag me-1"></i>Id Libro
+                                </label>
+                                <InputNumber class="form-control form-control-lg" @bind-Value="oLibroFormCLS.IdLibro" 
+                                           placeholder="Ingrese el ID del libro" />
+                                <ValidationMessage For="(() => oLibroFormCLS.IdLibro)" class="text-danger small mt-1" />
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-12 mb-3">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-heading me-1"></i>Título
+                                </label>
+                                <InputText class="form-control form-control-lg" @bind-Value="oLibroFormCLS.Titulo" 
+                                         placeholder="Ingrese el título del libro" />
+                                <ValidationMessage For="(() => oLibroFormCLS.Titulo)" class="text-danger small mt-1" />
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-12 mb-4">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-align-left me-1"></i>Resumen
+                                </label>
+                                <InputTextArea class="form-control" @bind-Value="oLibroFormCLS.Descripcion" 
+                                             rows="4" placeholder="Escriba un resumen del libro..." />
+                                <ValidationMessage For="(() => oLibroFormCLS.Descripcion)" class="text-danger small mt-1" />
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-12 d-flex justify-content-between flex-wrap gap-2">
+                                <button type="submit" class="btn btn-success btn-lg px-4">
+                                    <i class="fas fa-save me-2"></i>Guardar
+                                </button>
+                                <button type="button" class="btn btn-outline-danger btn-lg px-4" @onclick="regresar">
+                                    <i class="fas fa-arrow-left me-2"></i>Regresar
+                                </button>
+                            </div>
+                        </div>
+                    </EditForm>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    public LibroFormCLS oLibroFormCLS { get; set; } = new LibroFormCLS();
+    
+    private void guardar()
+    {
+        Console.WriteLine("Guardado");
+    }
+    
+    private void regresar()
+    {
+        navigationManager.NavigateTo("/libro");
+    }
+}

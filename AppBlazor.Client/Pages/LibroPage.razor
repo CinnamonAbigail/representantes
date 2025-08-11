@@ -1,0 +1,171 @@
+﻿@page "/libro"
+@inject NavigationManager navigationManager
+@inject LibroService libroService
+
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-12 col-xl-10">
+            <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom border-3 border-primary">
+                <div>
+                    <h1 class="display-5 fw-bold text-primary mb-1">
+                        <i class="bi bi-book-fill me-3"></i>Biblioteca Digital
+                    </h1>
+                    <p class="text-muted fs-5 mb-0">Gestiona tu colección de libros</p>
+                </div>
+                <button @onclick="navegar" class="btn btn-primary btn-lg shadow-sm px-4 py-2">
+                    <i class="bi bi-plus-circle-fill me-2"></i>Agregar Libro
+                </button>
+            </div>
+            @if (lista != null && lista.Count != 0)
+            {
+                <div class="card shadow-lg border-0 rounded-3 overflow-hidden">
+                    <div class="card-header bg-gradient bg-primary text-white py-3">
+                        <h5 class="mb-0 fw-semibold">
+                            <i class="bi bi-table me-2"></i>Lista de Libros 
+                            <span class="badge bg-light text-primary ms-2">@lista.Count</span>
+                        </h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th scope="col" class="text-center py-3 fw-semibold">
+                                            <i class="bi bi-hash me-1"></i>ID
+                                        </th>
+                                        <th scope="col" class="py-3 fw-semibold">
+                                            <i class="bi bi-bookmark-fill me-1"></i>Título
+                                        </th>
+                                        <th scope="col" class="py-3 fw-semibold">
+                                            <i class="bi bi-card-text me-1"></i>Descripción
+                                        </th>
+                                        <th scope="col" class="text-center py-3 fw-semibold">
+                                            <i class="bi bi-gear-fill me-1"></i>Acciones
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var libro in lista)
+                                    {
+                                        <tr class="libro-row">
+                                            <td class="text-center py-3 fw-bold text-primary fs-6">
+                                                #@libro.IdLibro
+                                            </td>
+                                            <td class="py-3 fw-semibold text-dark fs-6">
+                                                @libro.Titulo
+                                            </td>
+                                            <td class="py-3 text-muted">
+                                                <div class="text-truncate" style="max-width: 400px;" title="@libro.Descripcion">
+                                                    @libro.Descripcion
+                                                </div>
+                                            </td>
+                                            <td class="text-center py-3">
+                                                <div class="btn-group shadow-sm" role="group">
+                                                    <button class="btn btn-outline-warning btn-sm px-3 py-2 me-2 rounded-pill" 
+                                                            @onclick="() => editarLibro(libro.IdLibro)" 
+                                                            title="Editar libro">
+                                                        <i class="bi bi-pen-fill me-1"></i>Editar
+                                                    </button>
+                                                    <button class="btn btn-outline-danger btn-sm px-3 py-2 rounded-pill" 
+                                                            @onclick="() => eliminarLibro(libro.IdLibro)" 
+                                                            title="Eliminar libro">
+                                                        <i class="bi bi-trash-fill me-1"></i>Eliminar
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5">
+                    <div class="card shadow-sm border-0 rounded-3">
+                        <div class="card-body py-5">
+                            <div class="spinner-border text-primary mb-3" role="status" style="width: 3rem; height: 3rem;">
+                                <span class="visually-hidden">Cargando...</span>
+                            </div>
+                            <h4 class="text-muted mb-2">Cargando biblioteca...</h4>
+                            <p class="text-muted">Por favor espera mientras cargamos tus libros</p>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<style>
+    .libro-row {
+        transition: all 0.3s ease;
+        border-left: 4px solid transparent;
+    }
+    
+    .libro-row:hover {
+        background-color: #f8f9ff !important;
+        border-left-color: #0d6efd;
+        transform: translateX(2px);
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    
+    .btn {
+        transition: all 0.3s ease;
+    }
+    
+    .btn:hover {
+        transform: translateY(-1px);
+    }
+    
+    .card {
+        transition: box-shadow 0.3s ease;
+    }
+    
+    .card:hover {
+        box-shadow: 0 8px 25px rgba(0,0,0,0.15) !important;
+    }
+    
+    .bg-gradient {
+        background: linear-gradient(135deg, #0d6efd 0%, #0b5ed7 100%;
+    }
+    
+    .border-primary {
+        border-color: #0d6efd !important;
+    }
+    
+    .text-primary {
+        color: #0d6efd !important;
+    }
+</style>
+
+@code {
+    public List<LibroFormCLS> lista = new List<LibroFormCLS>();
+
+    protected override Task OnInitializedAsync()
+    {
+        listarLibros();
+        return base.OnInitializedAsync();
+      
+    }
+    private void navegar()
+    {
+        Console.WriteLine("a");
+        navigationManager.NavigateTo("/formlibro");
+    }
+    private void listarLibros()
+    {
+        lista = libroService.GetLibros() ;
+    }
+    private void eliminarLibro(int idLibro)
+    {
+        libroService.DeleteLibro(idLibro);
+        listarLibros();
+    }
+    private void editarLibro(int idLibro)
+    {
+        navigationManager.NavigateTo($"/formlibro/edit/{idLibro}");
+    }
+}
