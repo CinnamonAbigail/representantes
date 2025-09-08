@@ -1,11 +1,11 @@
-﻿@page "/formlibro/edit/{idlibro:int}"
+﻿@page "/formlibro/edit/{idlibro}"
 
 <h3>Editar Libro</h3>
-<FormLibro></FormLibro>
+<FormLibro idLibro="int.Parse(idLibro)"></FormLibro>
 
 
 @code {
     [Parameter]
-    public int idLibro { get; set; }
+    public string idLibro { get; set; } = null!;
 
 }

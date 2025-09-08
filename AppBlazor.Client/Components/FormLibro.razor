@@ -1,6 +1,10 @@
 ﻿@inject NavigationManager navigationManager
-
+@inject LibroService libroService
+@inject TipoLibroService tipoLibroService
 <div class="container-fluid">
+    <div>
+        <h3>Formulario de Libro</h3>
+    </div>
     <div class="row justify-content-center">
         <div class="col-12 col-md-8 col-lg-6">
             <div class="card shadow-lg border-0">
@@ -16,8 +20,8 @@
                                 <label class="form-label fw-bold">
                                     <i class="fas fa-hashtag me-1"></i>Id Libro
                                 </label>
-                                <InputNumber class="form-control form-control-lg" @bind-Value="oLibroFormCLS.IdLibro" 
-                                           placeholder="Ingrese el ID del libro" />
+                                <InputNumber class="form-control form-control-lg" @bind-Value="oLibroFormCLS.IdLibro"
+                                             placeholder="@idlibro" disabled="true"  />
                                 <ValidationMessage For="(() => oLibroFormCLS.IdLibro)" class="text-danger small mt-1" />
                             </div>
                         </div>
@@ -28,7 +32,7 @@
                                     <i class="fas fa-heading me-1"></i>Título
                                 </label>
                                 <InputText class="form-control form-control-lg" @bind-Value="oLibroFormCLS.Titulo" 
-                                         placeholder="Ingrese el título del libro" />
+                                         placeholder="@titulo" />
                                 <ValidationMessage For="(() => oLibroFormCLS.Titulo)" class="text-danger small mt-1" />
                             </div>
                         </div>
@@ -39,14 +43,31 @@
                                     <i class="fas fa-align-left me-1"></i>Resumen
                                 </label>
                                 <InputTextArea class="form-control" @bind-Value="oLibroFormCLS.Descripcion" 
-                                             rows="4" placeholder="Escriba un resumen del libro..." />
+                                             rows="4" placeholder="@descripcion"  />
                                 <ValidationMessage For="(() => oLibroFormCLS.Descripcion)" class="text-danger small mt-1" />
                             </div>
                         </div>
+                        <div class="row">
+                            <div class="col-12 mb-4">
+                                <label class="form-label fw-bold">
+                                    <i class="fas fa-align-left me-1"></i>Seleccione tipo de libro
+                                </label>
+                                <InputSelect class="form-control" @bind-Value="oLibroFormCLS.idtipoLibro"
+                                               rows="4" placeholder="@descripcion" >
+                                               <option value="0">-- Seleccione --</option>
+                                               @foreach (var item in listatipo)
+                                                {
+                                                    <option value="@item.idtipolibro">@item.nombretipolibro</option>
+                                                }
+                                           </InputSelect>
+                                <ValidationMessage For="(() => oLibroFormCLS.IdLibro)" class="text-danger small mt-1" />
+                            </div>
+                        </div>
+
 
                         <div class="row">
                             <div class="col-12 d-flex justify-content-between flex-wrap gap-2">
-                                <button type="submit" class="btn btn-success btn-lg px-4">
+                                <button type="submit" class="btn btn-success btn-lg px-4" @onclick="guardar">
                                     <i class="fas fa-save me-2"></i>Guardar
                                 </button>
                                 <button type="button" class="btn btn-outline-danger btn-lg px-4" @onclick="regresar">
@@ -62,15 +83,42 @@
 </div>
 
 @code {
+    [Parameter]
+    public int idLibro { get; set; }
     public LibroFormCLS oLibroFormCLS { get; set; } = new LibroFormCLS();
-    
+    public string idlibro { get; set; } = "Ingrese el ID del libro";
+    public string titulo { get; set; } = "Ingrese el título del libro";
+    public string descripcion { get; set; } = "Escriba un resumen del libro...";
+    public bool esEdicion { get; set; } = false;
+    public int idtipolibro { get; set; }
+    public List<TipoLibroCLS> listatipo { get; set; } = new List<TipoLibroCLS>();
+
+
     private void guardar()
     {
-        Console.WriteLine("Guardado");
+        oLibroFormCLS.NombreTipoLibro = tipoLibroService.obtenerNombreTipoLibro(oLibroFormCLS.idtipoLibro);
+        libroService.SaveLibro(oLibroFormCLS,esEdicion);
+        navigationManager.NavigateTo("/libro");
+
+
     }
     
     private void regresar()
     {
         navigationManager.NavigateTo("/libro");
+    }
+    protected override Task OnInitializedAsync()
+    {
+        listatipo = tipoLibroService.ListarTipoLibro() ;
+        if (idLibro != 0)
+        {
+            oLibroFormCLS = libroService.findLibro(idLibro);
+            idlibro = oLibroFormCLS.IdLibro.ToString();
+            titulo = oLibroFormCLS.Titulo;
+            descripcion = oLibroFormCLS.Descripcion;
+            esEdicion = true;
+
+        }
+        return base.OnInitializedAsync();
     }
 }
